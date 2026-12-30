@@ -1,0 +1,26 @@
+{
+  "name": "improx-monitor-agent",
+  "version": "1.0.0",
+  "description": "Silent Enterprise Background Agent for Improx Monitoring System",
+  "author": "Improx Group",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "dev": "tsc && node -e \"require('fs').cpSync('src/ui', 'dist/ui', {recursive: true})\" && electron .",
+    "build": "tsc && node -e \"require('fs').cpSync('src/ui', 'dist/ui', {recursive: true})\"",
+    "dist": "npm run build && electron-builder --win nsis",
+    "dist:mac": "npm run build && electron-builder --mac dmg"
+  },
+  "dependencies": {
+    "active-win": "^7.0.1",
+    "axios": "^1.7.2",
+    "form-data": "^4.0.0",
+    "koffi": "^3.1.6",
+    "screenshot-desktop": "^1.15.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.9",
+    "electron": "^31.0.2",
+    "electron-builder": "^24.13.3",
+    "typescript": "^5.5.2"
+  }
+}

@@ -1,0 +1,35 @@
+appId: com.improx.monitor.agent
+productName: Improx Monitoring System
+directories:
+  output: release
+files:
+  - dist/**/*
+  - bin/**/*
+  - src/ui/**/*
+  - assets/**/*
+asarUnpack:
+  - "**/bin/**"
+  - "**/node_modules/screenshot-desktop/**"
+extraResources:
+  - from: "bin"
+    to: "bin"
+  - from: "assets"
+    to: "assets"
+win:
+  target: nsis
+  icon: assets/icon.ico
+mac:
+  target:
+    - zip
+    - dmg
+  category: public.app-category.business
+  identity: null
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "Improx Monitoring System"
+  installerHeaderIcon: assets/icon.ico
+  uninstallerIcon: assets/icon.ico
+  runAfterFinish: true
