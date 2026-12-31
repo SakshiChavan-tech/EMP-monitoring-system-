@@ -1017,11 +1017,49 @@ function stopDigitalTimer() {
   }
 }
 
-function setRunningState(running, paused = false, pauseReason = '') {
+let breakInterval = null;
+let breakStartedAt = null;
+let activeBreakReason = '';
+
+function startBreakTimer(pauseReason = '', serverPauseStartedAt = 0) {
+  const normalizedReason = pauseReason || 'Break';
+  if (breakInterval && breakStartedAt && activeBreakReason === normalizedReason) {
+    if (serverPauseStartedAt > 0 && Math.abs(breakStartedAt - serverPauseStartedAt) > 3000) {
+      breakStartedAt = serverPauseStartedAt;
+    }
+    return;
+  }
+
+  if (breakInterval) clearInterval(breakInterval);
+  breakStartedAt = serverPauseStartedAt > 0 ? serverPauseStartedAt : Date.now();
+  activeBreakReason = normalizedReason;
+
+  const renderBreakTick = () => {
+    const elapsed = Math.max(0, Math.floor((Date.now() - breakStartedAt) / 1000));
+    if (todayTimer && isPaused) {
+      todayTimer.textContent = formatTimerDisplay(elapsed);
+    }
+  };
+
+  renderBreakTick();
+  breakInterval = setInterval(renderBreakTick, 1000);
+}
+
+function stopBreakTimer() {
+  if (breakInterval) {
+    clearInterval(breakInterval);
+    breakInterval = null;
+  }
+  breakStartedAt = null;
+  activeBreakReason = '';
+}
+
+function setRunningState(running, paused = false, pauseReason = '', pauseStartedAt = 0) {
   isRunning = running;
   isPaused = paused;
 
   if (running && !paused) {
+    stopBreakTimer();
     if (btnPlay) btnPlay.classList.add('hidden');
     if (btnStop) btnStop.classList.remove('hidden');
 
@@ -1041,7 +1079,9 @@ function setRunningState(running, paused = false, pauseReason = '') {
     }
     if (headerStatusDot) headerStatusDot.style.background = '#f59e0b';
     stopDigitalTimer();
+    startBreakTimer(pauseReason, pauseStartedAt);
   } else {
+    stopBreakTimer();
     if (btnPlay) btnPlay.classList.remove('hidden');
     if (btnStop) btnStop.classList.add('hidden');
 
@@ -1207,7 +1247,13 @@ async function handleLoginSubmit(e) {
         successBox.textContent = '✅ Connected! Loading Workspace...';
         successBox.classList.remove('hidden');
       }
-      showDashboardView({ user: res.user, isTracking: false, isPaused: false });
+      showDashboardView({
+        user: res.user,
+        isTracking: !!res.isTracking,
+        isPaused: false,
+        currentTask: res.currentTask,
+        userSettings: res.userSettings
+      });
     } else {
       if (errorBox) {
         errorBox.textContent = res && res.message ? ('❌ ' + res.message) : '❌ Login failed. Please check your credentials.';
@@ -1288,7 +1334,7 @@ function showDashboardView(state) {
   if (kpiBreak && state.idleHoursFormatted) kpiBreak.textContent = state.idleHoursFormatted;
 
   loadFrontBreakdown();
-  setRunningState(state.isTracking, state.isPaused, state.pauseReason);
+  setRunningState(state.isTracking, state.isPaused, state.pauseReason, state.pauseStartedAt || 0);
 }
 
 // Refresh front breakdown every 30 seconds

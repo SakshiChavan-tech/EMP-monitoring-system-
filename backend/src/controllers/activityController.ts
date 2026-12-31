@@ -202,7 +202,9 @@ export async function uploadActivityBatch(req: AuthenticatedRequest, res: Respon
       success: true,
       message: 'Processed ' + activities.length + ' activity entries',
       totalActiveSeconds: todayAtt?.totalActiveSeconds || 0,
-      totalIdleSeconds: totalBreaks
+      totalIdleSeconds: totalBreaks,
+      latestVersion: '1.0.5',
+      updateUrl: '/updates/latest.yml'
     });
   } catch (error: any) {
     console.error('Activity upload error:', error);
