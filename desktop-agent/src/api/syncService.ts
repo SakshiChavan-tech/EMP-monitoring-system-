@@ -87,7 +87,7 @@ export class SyncService {
     pauseReason?: string,
     pauseComment?: string,
     taskName?: string
-  ): Promise<{ success: boolean; totalActiveSeconds?: number; totalIdleSeconds?: number }> {
+  ): Promise<{ success: boolean; totalActiveSeconds?: number; totalIdleSeconds?: number; latestVersion?: string }> {
     if (!this.token || activities.length === 0) return { success: false };
 
     try {
@@ -113,7 +113,8 @@ export class SyncService {
       return {
         success: true,
         totalActiveSeconds: response.data.totalActiveSeconds || 0,
-        totalIdleSeconds: response.data.totalIdleSeconds || 0
+        totalIdleSeconds: response.data.totalIdleSeconds || 0,
+        latestVersion: response.data.latestVersion
       };
     } catch (error) {
       console.warn('Network offline, enqueuing activities locally:', (error as any).message);
